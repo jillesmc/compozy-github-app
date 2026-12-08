@@ -26,8 +26,8 @@ review rules in code:
 2. Install the extension:
 
    ```console
-   $ compozy extension install github:<owner>/compozy-github-app@v0.3.0 --allow-unverified --yes
-   installed github-app-review 0.3.0 (global, all profiles)
+   $ compozy extension install github:<owner>/compozy-github-app@v0.4.0 --allow-unverified --yes
+   installed github-app-review 0.4.0 (global, all profiles)
    ```
 
 3. Set the credentials (or `compozy extension secrets bind ... --vault-ref <ref>` for an existing
@@ -133,6 +133,7 @@ CompozyOS derives the tool IDs from the extension name with underscores:
 | --- | --- | --- |
 | `pr_context` (read) | `repo`, `number` | `head_sha`, refs, `author`, `state`, `is_draft`, `title`, `body`, `files`, `files_truncated`, `commentable` lines per path and side, `app_reviews` (with `pass`), `app_threads` (with the `commit_id` each was opened on), `conventions` (`ref`, `review_md`, `factory_toml`: the `REVIEW.md` and `.compozy/factory/factory.toml` of the base branch, `null` when absent, so a PR never supplies the rules it is judged by) |
 | `submit_review` (write) | `repo`, `number`, `head_sha`, `summary` (≤ 8 000), `findings` (≤ 50: `path`, `line`, `side?`, `start_line?`, `severity` `blocker\|major\|minor\|nit`, `title`, `body` ≤ 4 000), `rereview?` | `review_id`, `event`, `pass`, `inline`, `moved_to_summary`, `url` |
+| `confirm_review` (write) | `repo`, `number`, `head_sha` | `review_id`, `event` (`APPROVE`), `url` |
 | `merge_gate` (read) | `repo`, `number`, `kind` (`delivery` \| `promotion`) | `ready`, `head_sha`, `reasons` |
 | `upsert_promotion` (write) | `repo` (a policy repository with `promotion`), `key_pattern?` (regular expression of one work-item key, ≤ 200 chars) | `created`, `number`, `url`, `head_sha`, `included_prs` |
 | `doctor` (read; operator) | — | The doctor report; agents should not call it |
@@ -181,6 +182,15 @@ never the app) is `APPROVED` on the current head; plus the delivery rules for ch
 mergeability and threads. Reasons in order: `pr_not_open`, `not_app_authored`, `base_mismatch`,
 `promotion_not_approved`, `history_incomplete`, `changes_requested`, `checks_pending`, `checks_failed`, `not_mergeable`,
 `unresolved_threads`.
+
+`confirm_review` approves, on the operator's explicit confirmation, a head this app already reviewed (a pass-1
+or pass-2 marker on that head): the case of PRs that change conventions or configuration (protected paths, the
+factory setup PR), which the reviewer flags by design and their author, the operator, cannot approve on GitHub.
+Same target rules as `submit_review` (open, non-draft, into `delivery_base`, head current, re-checked before the
+POST). The review's first line is `<!-- github-app-review head=<sha> confirmed -->`; it is not a pass, so it never
+counts as pass 1 or 2. A head without an app review refuses `not_reviewed_on_head`; a second confirmation of the
+same head refuses `already_confirmed_head`. The extension cannot see who asked: the calling agent checks that the
+confirmation is the operator's own message, and only an agent whose `tools:` allowlist names it can call it.
 
 `upsert_promotion` compares `base...head` of the repository's `promotion`. No commits →
 `{"created":false,"number":null,"url":null,"head_sha":null,"included_prs":[]}` and nothing is written.
@@ -238,6 +248,8 @@ Recovery: end with stale: and let the dispatcher review the new head
 | `head_moved` | `tool_invalid_input: invalid tool request` | `end with stale: and let the dispatcher review the new head` |
 | `already_reviewed_head` | `tool_invalid_input: invalid tool request` | `nothing to do for this head` |
 | `rereview_not_eligible` | `tool_invalid_input: invalid tool request` | `the executor must change code or reply on a bot thread` |
+| `not_reviewed_on_head` | `tool_invalid_input: invalid tool request` | `review this head with submit_review first; confirm only a reviewed head` |
+| `already_confirmed_head` | `tool_invalid_input: invalid tool request` | `nothing to do for this head` |
 | `promotion_conflict` (names the PR) | `tool_invalid_input: invalid tool request` | `operator closes or merges that PR` |
 | `rate_limited` (reset time) | `tool_unavailable: tool unavailable` | `retry after the reset time` |
 | `github_rejected` (GitHub message) | `tool_backend_failed: tool backend failed` | `report; anchors drifted` |

@@ -7,17 +7,18 @@ import { doctorHandler } from "./doctor.ts";
 import { policyHandler } from "./policy-cmd.ts";
 import { trustSystemCertificates } from "./system-ca.ts";
 import { toolHandler, type ToolDeps, type ToolDefinition } from "./tools/common.ts";
+import { confirmReviewTool } from "./tools/confirm_review.ts";
 import { mergeGateTool } from "./tools/merge_gate.ts";
 import { prContextTool } from "./tools/pr_context.ts";
 import { submitReviewTool } from "./tools/submit_review.ts";
 import { upsertPromotionTool } from "./tools/upsert_promotion.ts";
 
-export const EXTENSION_VERSION = "0.3.0";
+export const EXTENSION_VERSION = "0.4.0";
 /** The TS SDK describe payload carries a stale built-in floor; the spec requires CompozyOS ≥ 0.7.3. */
 export const MIN_COMPOZY_VERSION = "0.7.3";
 
 /** Agent tools; CompozyOS exposes them as ext__github_app_review__<name> (underscores). */
-export const TOOLS: ToolDefinition[] = [prContextTool, submitReviewTool, mergeGateTool, upsertPromotionTool];
+export const TOOLS: ToolDefinition[] = [prContextTool, submitReviewTool, confirmReviewTool, mergeGateTool, upsertPromotionTool];
 
 class GitHubAppReviewExtension extends Extension {
   public override describe(): ReturnType<Extension["describe"]> {
