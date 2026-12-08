@@ -16,6 +16,8 @@ export type ReviewErrorCode =
   | "head_moved"
   | "already_reviewed_head"
   | "rereview_not_eligible"
+  | "not_reviewed_on_head"
+  | "already_confirmed_head"
   | "promotion_conflict"
   | "rate_limited"
   | "github_rejected"
@@ -59,6 +61,8 @@ const MAPPING: Record<ReviewErrorCode | "extension_failed", [string, string]> = 
   policy_unapproved: ["tool_unavailable", `operator stages and approves the policy: ${POLICY_STAGE}, then set GITHUB_APP_POLICY_DIGEST`],
   head_moved: ["tool_invalid_input", "end with stale: and let the dispatcher review the new head"],
   already_reviewed_head: ["tool_invalid_input", "nothing to do for this head"],
+  not_reviewed_on_head: ["tool_invalid_input", "review this head with submit_review first; confirm only a reviewed head"],
+  already_confirmed_head: ["tool_invalid_input", "nothing to do for this head"],
   rereview_not_eligible: ["tool_invalid_input", "the executor must change code or reply on a bot thread"],
   promotion_conflict: ["tool_invalid_input", "operator closes or merges that PR"],
   rate_limited: ["tool_unavailable", "retry after the reset time"],

@@ -85,6 +85,9 @@ export const MARKER_PATTERN = /^<!-- github-app-review head=([0-9a-f]{40}) pass=
 
 export const marker = (headSha: string, pass: 1 | 2) => `<!-- github-app-review head=${headSha} pass=${pass} -->`;
 
+/** First line of an operator-confirmed approval; not a pass, so `parsePass` ignores it. */
+export const confirmMarker = (headSha: string) => `<!-- github-app-review head=${headSha} confirmed -->`;
+
 /** The pass recorded in a review body's first line, or null. */
 export function parsePass(body: string | null | undefined): 1 | 2 | null {
   const match = MARKER_PATTERN.exec(body ?? "");

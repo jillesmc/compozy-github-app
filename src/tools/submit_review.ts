@@ -71,7 +71,7 @@ export function reviewBody(headSha: string, pass: 1 | 2, summary: string, moved:
 }
 
 /** Open, non-draft, into the repository's `delivery_base`, and still on `headSha`; otherwise the matching refusal. */
-function assertReviewable(pr: any, number: number, headSha: string, base: string): void {
+export function assertReviewable(pr: any, number: number, headSha: string, base: string): void {
   const state = prState(pr);
   if (state !== "open" || pr.draft) throw reviewError("pr_not_reviewable", `pull request #${number} is ${pr.draft && state === "open" ? "a draft" : state}`);
   if (pr.base?.ref !== base) {
