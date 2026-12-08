@@ -26,8 +26,8 @@ review rules in code:
 2. Install the extension:
 
    ```console
-   $ compozy extension install github:<owner>/compozy-github-app@v0.3.0 --allow-unverified --yes
-   installed github-app-review 0.3.0 (global, all profiles)
+   $ compozy extension install github:<owner>/compozy-github-app@v0.4.0 --allow-unverified --yes
+   installed github-app-review 0.4.0 (global, all profiles)
    ```
 
 3. Set the credentials (or `compozy extension secrets bind ... --vault-ref <ref>` for an existing
